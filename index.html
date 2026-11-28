@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>ケース振り分け計算</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #0f172a;
+      --base-bg: #f8fafc;
+      --base-border: #cbd5e1;
+      --rem-bg: #fffbeb;
+      --rem-border: #f59e0b;
+      --rem-ink: #b45309;
+      --extra-bg: #eff6ff;
+      --extra-border: #60a5fa;
+      --extra-ink: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .header {
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .header-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-of-type {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: 54px 1fr 54px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .step-btn {
+      height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc;
+      color: var(--ink);
+      font-size: 1.35rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-btn:active {
+      background: #e2e8f0;
+    }
+
+    .num-input {
+      width: 100%;
+      height: 48px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    .num-input:focus {
+      outline: 2px solid #2563eb;
+      outline-offset: 1px;
+      border-color: #2563eb;
+    }
+
+    .clear-btn {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .clear-btn:active {
+      background: #e2e8f0;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #334155;
+      margin: 0 0 12px;
+    }
+
+    .results {
+      display: grid;
+      gap: 10px;
+    }
+
+    .row-card {
+      border-radius: 12px;
+      padding: 16px 14px;
+      text-align: center;
+      border: 1px solid var(--base-border);
+      background: var(--base-bg);
+    }
+
+    .row-card.type-base {
+      background: var(--base-bg);
+      border-color: var(--base-border);
+    }
+
+    .row-card.type-rem {
+      background: var(--rem-bg);
+      border-color: var(--rem-border);
+    }
+
+    .row-card.type-extra {
+      background: var(--extra-bg);
+      border-color: var(--extra-border);
+    }
+
+    .expr {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+    }
+
+    .type-rem .expr {
+      color: var(--rem-ink);
+    }
+
+    .type-extra .expr {
+      color: var(--extra-ink);
+    }
+
+    .unit {
+      font-size: 0.85em;
+      font-weight: 700;
+      margin: 0 3px;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 18px 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="header-title">ケース振り分け計算</div>
+      <div class="badge">1段 = 12 C/S</div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label class="field-label" for="casesInput">ケース数 (C/S)</label>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="casesMinus" aria-label="ケース数を減らす">−</button>
+          <input type="number" id="casesInput" class="num-input" inputmode="numeric" min="0" step="1" value="537" />
+          <button type="button" class="step-btn" id="casesPlus" aria-label="ケース数を増やす">＋</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="palletsInput">パレット枚数 (P/L)</label>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="palletsMinus" aria-label="パレット枚数を減らす">−</button>
+          <input type="number" id="palletsInput" class="num-input" inputmode="numeric" min="0" step="1" value="10" />
+          <button type="button" class="step-btn" id="palletsPlus" aria-label="パレット枚数を増やす">＋</button>
+        </div>
+      </div>
+
+      <button type="button" class="clear-btn" id="clearBtn">数値をクリア</button>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">パレット積み分け内訳</h2>
+      <div id="results" class="results"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const LAYER_CASES = 12;
+
+      const casesInput = document.getElementById('casesInput');
+      const palletsInput = document.getElementById('palletsInput');
+      const casesMinus = document.getElementById('casesMinus');
+      const casesPlus = document.getElementById('casesPlus');
+      const palletsMinus = document.getElementById('palletsMinus');
+      const palletsPlus = document.getElementById('palletsPlus');
+      const clearBtn = document.getElementById('clearBtn');
+      const resultsEl = document.getElementById('results');
+
+      function toNonNegativeInt(val) {
+        const n = Math.floor(Number(val));
+        return Number.isFinite(n) && n > 0 ? n : 0;
+      }
+
+      function computeAllocation(totalCases, palletCount) {
+        if (totalCases <= 0 || palletCount <= 0) {
+          return [];
+        }
+
+        const totalLayers = Math.floor(totalCases / LAYER_CASES);
+        const remainderCases = totalCases % LAYER_CASES;
+
+        const baseLayers = Math.floor(totalLayers / palletCount);
+        const extraLayerPallets = totalLayers % palletCount;
+        const standardPallets = palletCount - extraLayerPallets;
+
+        const rawRows = [];
+
+        if (baseLayers > 0 && standardPallets > 0) {
+          rawRows.push({
+            type: 'base',
+            casesPerPallet: baseLayers * LAYER_CASES,
+            pallets: standardPallets
+          });
+        }
+
+        if (remainderCases > 0) {
+          rawRows.push({
+            type: 'rem',
+            casesPerPallet: baseLayers * LAYER_CASES + remainderCases,
+            pallets: 1
+          });
+        }
+
+        if (extraLayerPallets > 0) {
+          rawRows.push({
+            type: 'extra',
+            casesPerPallet: (baseLayers + 1) * LAYER_CASES,
+            pallets: extraLayerPallets
+          });
+        }
+
+        const merged = [];
+        for (const row of rawRows) {
+          if (row.pallets <= 0) continue;
+          const existing = merged.find((item) => item.casesPerPallet === row.casesPerPallet);
+          if (existing) {
+            existing.pallets += row.pallets;
+          } else {
+            merged.push({ ...row });
+          }
+        }
+
+        return merged;
+      }
+
+      function render() {
+        const totalCases = toNonNegativeInt(casesInput.value);
+        const palletCount = toNonNegativeInt(palletsInput.value);
+        const rows = computeAllocation(totalCases, palletCount);
+
+        if (rows.length === 0) {
+          resultsEl.innerHTML = '<div class="empty-msg">ケース数とパレット枚数を入力してください</div>';
+          return;
+        }
+
+        resultsEl.innerHTML = rows
+          .map(
+            (r) => `
+              <div class="row-card type-${r.type}">
+                <div class="expr">
+                  ${r.casesPerPallet}<span class="unit">C/S</span>
+                  <span class="unit">×</span>
+                  ${r.pallets}<span class="unit">P/L</span>
+                </div>
+              </div>
+            `
+          )
+          .join('');
+      }
+
+      casesInput.addEventListener('input', render);
+      palletsInput.addEventListener('input', render);
+
+      casesMinus.addEventListener('click', () => {
+        casesInput.value = String(Math.max(0, toNonNegativeInt(casesInput.value) - 1));
+        render();
+      });
+
+      casesPlus.addEventListener('click', () => {
+        casesInput.value = String(toNonNegativeInt(casesInput.value) + 1);
+        render();
+      });
+
+      palletsMinus.addEventListener('click', () => {
+        palletsInput.value = String(Math.max(0, toNonNegativeInt(palletsInput.value) - 1));
+        render();
+      });
+
+      palletsPlus.addEventListener('click', () => {
+        palletsInput.value = String(toNonNegativeInt(palletsInput.value) + 1);
+        render();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        casesInput.value = '';
+        palletsInput.value = '';
+        render();
+      });
+
+      render();
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
