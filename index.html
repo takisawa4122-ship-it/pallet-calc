@@ -293,29 +293,43 @@
         const extraLayerPallets = totalLayers % palletCount;
         const standardPallets = palletCount - extraLayerPallets;
 
+        let remCasesPerPallet = null;
+        let adjStandardPallets = standardPallets;
+        let adjExtraPallets = extraLayerPallets;
+
+        if (remainderCases > 0) {
+          if (adjStandardPallets > 0) {
+            adjStandardPallets -= 1;
+            remCasesPerPallet = baseLayers * LAYER_CASES + remainderCases;
+          } else if (adjExtraPallets > 0) {
+            adjExtraPallets -= 1;
+            remCasesPerPallet = (baseLayers + 1) * LAYER_CASES + remainderCases;
+          }
+        }
+
         const rawRows = [];
 
-        if (baseLayers > 0 && standardPallets > 0) {
+        if (baseLayers > 0 && adjStandardPallets > 0) {
           rawRows.push({
             type: 'base',
             casesPerPallet: baseLayers * LAYER_CASES,
-            pallets: standardPallets
+            pallets: adjStandardPallets
           });
         }
 
-        if (remainderCases > 0) {
+        if (remCasesPerPallet !== null) {
           rawRows.push({
             type: 'rem',
-            casesPerPallet: baseLayers * LAYER_CASES + remainderCases,
+            casesPerPallet: remCasesPerPallet,
             pallets: 1
           });
         }
 
-        if (extraLayerPallets > 0) {
+        if (adjExtraPallets > 0) {
           rawRows.push({
             type: 'extra',
             casesPerPallet: (baseLayers + 1) * LAYER_CASES,
-            pallets: extraLayerPallets
+            pallets: adjExtraPallets
           });
         }
 
