@@ -1,23 +1,16 @@
 {
   "name": "ケース振り分け計算",
-  "short_name": "ケース計算",
+  "short_name": "振り分け計算",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
   "background_color": "#f4f6f9",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "./icon-192.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.svg",
+      "src": "./ファイル名.jpg",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "type": "image/jpeg",
+      "purpose": "any maskable"
     }
   ]
 }
