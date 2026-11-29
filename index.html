@@ -260,6 +260,22 @@
       const clearBtn = document.getElementById('clearBtn');
       const resultsEl = document.getElementById('results');
 
+      function attachTapSelect(inputEl) {
+        function selectAll() {
+          requestAnimationFrame(() => {
+            try {
+              inputEl.select();
+              inputEl.setSelectionRange(0, inputEl.value.length);
+            } catch (_) {}
+          });
+        }
+        inputEl.addEventListener('focus', selectAll);
+        inputEl.addEventListener('click', selectAll);
+      }
+
+      attachTapSelect(casesInput);
+      attachTapSelect(palletsInput);
+
       function toNonNegativeInt(val) {
         const n = Math.floor(Number(val));
         return Number.isFinite(n) && n > 0 ? n : 0;
@@ -368,6 +384,7 @@
       clearBtn.addEventListener('click', () => {
         casesInput.value = '';
         palletsInput.value = '';
+        casesInput.focus();
         render();
       });
 
