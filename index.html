@@ -211,21 +211,21 @@
       padding: 18px 8px;
     }
 
-    .deadline-footer {
-      text-align: center;
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: #dc2626;
-      padding: 6px 4px 2px;
-      letter-spacing: 0.02em;
-    }
-
     .date-footer {
       text-align: right;
       font-size: 0.85rem;
       font-weight: 600;
       color: var(--muted);
-      padding: 0 4px 8px;
+      padding: 2px 4px 4px;
+    }
+
+    .deadline-footer {
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #dc2626;
+      padding: 4px 4px 12px;
+      letter-spacing: 0.02em;
     }
   </style>
 </head>
@@ -263,8 +263,8 @@
       <div id="results" class="results"></div>
     </div>
 
-    <div id="deadlineDate" class="deadline-footer"></div>
     <div id="currentDate" class="date-footer"></div>
+    <div id="deadlineDate" class="deadline-footer"></div>
   </div>
 
   <script>
@@ -279,8 +279,8 @@
       const palletsPlus = document.getElementById('palletsPlus');
       const clearBtn = document.getElementById('clearBtn');
       const resultsEl = document.getElementById('results');
-      const deadlineDateEl = document.getElementById('deadlineDate');
       const currentDateEl = document.getElementById('currentDate');
+      const deadlineDateEl = document.getElementById('deadlineDate');
 
       function renderDate() {
         const now = new Date();
