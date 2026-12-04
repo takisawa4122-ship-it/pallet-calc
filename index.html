@@ -210,6 +210,14 @@
       font-size: 0.9rem;
       padding: 18px 8px;
     }
+
+    .date-footer {
+      text-align: right;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 2px 4px 8px;
+    }
   </style>
 </head>
 <body>
@@ -245,6 +253,8 @@
       <h2 class="section-title">パレット積み分け内訳</h2>
       <div id="results" class="results"></div>
     </div>
+
+    <div id="currentDate" class="date-footer"></div>
   </div>
 
   <script>
@@ -259,6 +269,15 @@
       const palletsPlus = document.getElementById('palletsPlus');
       const clearBtn = document.getElementById('clearBtn');
       const resultsEl = document.getElementById('results');
+      const currentDateEl = document.getElementById('currentDate');
+
+      function renderDate() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth() + 1;
+        const day = now.getDate();
+        currentDateEl.textContent = `${year}年${month}月${day}日`;
+      }
 
       function attachTapSelect(inputEl) {
         function selectAll() {
@@ -402,6 +421,7 @@
         render();
       });
 
+      renderDate();
       render();
 
       if ('serviceWorker' in navigator) {
