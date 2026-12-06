@@ -289,8 +289,13 @@
         const day = now.getDate();
         currentDateEl.textContent = `${year}年${month}月${day}日`;
 
-        const deadline = new Date(now);
-        deadline.setDate(deadline.getDate() + 11);
+        // 毎日20:00（4時間前倒し）で基準日を1日進めて11日後を計算
+        const shifted = new Date(now.getTime() + 4 * 60 * 60 * 1000);
+        const deadline = new Date(
+          shifted.getFullYear(),
+          shifted.getMonth(),
+          shifted.getDate() + 11
+        );
         const dMonth = deadline.getMonth() + 1;
         const dDay = deadline.getDate();
         deadlineDateEl.textContent = `ヨーグルト期限　${dMonth}月${dDay}日`;
