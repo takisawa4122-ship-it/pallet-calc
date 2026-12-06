@@ -1,4 +1,4 @@
-const CACHE_NAME = 'case-allocator-v6';
+const CACHE_NAME = 'case-allocator-v7';
 const ASSETS = [
   './',
   './index.html',
